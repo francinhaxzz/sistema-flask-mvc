@@ -1,0 +1,15 @@
+# Dependencies
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+instance/
+.pytest_cache/
+
+# SQLite Database
+*.db
+*.sqlite3
+
+# Environment
+.env.local

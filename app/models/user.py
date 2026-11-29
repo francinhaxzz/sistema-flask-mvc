@@ -8,6 +8,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     senha = db.Column(db.String(120), nullable=False)
     tipo_usuario = db.Column(db.String(20), nullable=False, default='comum')
+    foto_perfil = db.Column(db.String(255), nullable=True, default='default-avatar.png')
 
     def __repr__(self):
         return f'<User {self.email}>'

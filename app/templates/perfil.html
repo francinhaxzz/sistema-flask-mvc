@@ -3,12 +3,45 @@
 {% block content %}
 <div class="page-perfil">
   <div class="profile-card">
-    <h2>Perfil do Usuário</h2>
+    <div class="profile-header">
+      <div class="avatar-container">
+        <img 
+          src="{{ url_for('static', filename='uploads/avatars/' + (usuario.foto_perfil or 'default-avatar.svg')) }}" 
+          alt="Foto de Perfil" 
+          class="profile-avatar"
+        />
+      </div>
+      <h2>{{ usuario.nome }}</h2>
+      <span class="badge badge-{{ usuario.tipo_usuario }}">{{ usuario.tipo_usuario }}</span>
+    </div>
+
     <div class="profile-info">
-      <p><strong>ID:</strong> {{ usuario.id }}</p>
-      <p><strong>Nome:</strong> {{ usuario.nome }}</p>
-      <p><strong>E-mail:</strong> {{ usuario.email }}</p>
-      <p><strong>Tipo de Conta:</strong> <span class="badge">{{ usuario.tipo_usuario }}</span></p>
+      <p><strong>ID do Usuário:</strong> #{{ usuario.id }}</p>
+      <p><strong>E-mail Cadastrado:</strong> {{ usuario.email }}</p>
+    </div>
+
+    <hr class="divider">
+
+    <div class="edit-profile-section">
+      <h3>Editar Meus Dados</h3>
+      <form action="{{ url_for('user.perfil') }}" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="nome">Nome Completo</label>
+          <input type="text" id="nome" name="nome" value="{{ usuario.nome }}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="senha">Nova Senha (deixe em branco para manter a atual)</label>
+          <input type="password" id="senha" name="senha" placeholder="••••••••">
+        </div>
+
+        <div class="form-group">
+          <label for="foto">Alterar Foto de Perfil (JPG, PNG, WEBP)</label>
+          <input type="file" id="foto" name="foto" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn">Salvar Alterações</button>
+      </form>
     </div>
   </div>
 </div>

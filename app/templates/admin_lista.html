@@ -2,29 +2,174 @@
 
 {% block content %}
 <div class="page-admin">
-  <h2>Gerenciamento de Usuários (Painel Admin)</h2>
-  <p>Lista total de usuários cadastrados no banco de dados.</p>
+  <div class="admin-header-actions">
+    <div>
+      <h2>Gerenciamento de Usuários (CRUD Admin)</h2>
+      <p>Controle total de usuários cadastrados no banco de dados.</p>
+    </div>
+    <button type="button" class="btn btn-add" onclick="toggleNovoUsuario()">
+      + Novo Usuário
+    </button>
+  </div>
+
+  <!-- Formulário de Criação [C] (Oculto por padrão, expansível) -->
+  <div id="form-novo-usuario" class="card form-accordion" style="display: none;">
+    <h3>Cadastrar Novo Usuário</h3>
+    <form action="{{ url_for('admin.novo_usuario') }}" method="POST" enctype="multipart/form-data">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nome_novo">Nome Completo</label>
+          <input type="text" id="nome_novo" name="nome" required placeholder="Nome do usuário">
+        </div>
+        <div class="form-group">
+          <label for="email_novo">E-mail</label>
+          <input type="email" id="email_novo" name="email" required placeholder="email@exemplo.com">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="senha_novo">Senha</label>
+          <input type="password" id="senha_novo" name="senha" required placeholder="Senha inicial">
+        </div>
+        <div class="form-group">
+          <label for="tipo_novo">Tipo de Permissão</label>
+          <select id="tipo_novo" name="tipo_usuario" class="form-select">
+            <option value="comum">Comum</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="foto_novo">Foto de Perfil (Opcional)</label>
+        <input type="file" id="foto_novo" name="foto" accept="image/*">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+        <button type="button" class="btn btn-cancel" onclick="toggleNovoUsuario()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabela de Usuários [R] -->
   <div class="table-responsive">
     <table class="data-table">
       <thead>
         <tr>
+          <th>Foto</th>
           <th>ID</th>
           <th>Nome</th>
           <th>E-mail</th>
           <th>Tipo</th>
+          <th style="text-align: center;">Ações</th>
         </tr>
       </thead>
       <tbody>
         {% for u in usuarios %}
         <tr>
-          <td>{{ u.id }}</td>
+          <td style="width: 60px; text-align: center;">
+            <img 
+              src="{{ url_for('static', filename='uploads/avatars/' + (u.foto_perfil or 'default-avatar.svg')) }}" 
+              alt="Avatar" 
+              class="avatar-thumb"
+            />
+          </td>
+          <td><strong>#{{ u.id }}</strong></td>
           <td>{{ u.nome }}</td>
           <td>{{ u.email }}</td>
           <td><span class="badge badge-{{ u.tipo_usuario }}">{{ u.tipo_usuario }}</span></td>
+          <td style="text-align: center;">
+            <div class="actions-group">
+              <!-- Botão Editar [U] -->
+              <button 
+                type="button" 
+                class="btn-action btn-edit" 
+                onclick="abrirModalEdicao('{{ u.id }}', '{{ u.nome }}', '{{ u.email }}', '{{ u.tipo_usuario }}')">
+                Editar
+              </button>
+
+              <!-- Botão Excluir [D] -->
+              {% if u.id != session.get('user_id') %}
+              <form action="{{ url_for('admin.excluir_usuario', id=u.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Deseja realmente excluir {{ u.nome }}? Esta ação não pode ser desfeita.');">
+                <button type="submit" class="btn-action btn-delete">
+                  Excluir
+                </button>
+              </form>
+              {% else %}
+              <span class="text-muted" style="font-size: 0.8rem;">(Você)</span>
+              {% endif %}
+            </div>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+
+<!-- Modal de Edição de Usuário [U] -->
+<div id="modal-edicao" class="modal-backdrop" style="display: none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Editar Usuário</h3>
+      <button type="button" class="close-btn" onclick="fecharModalEdicao()">&times;</button>
+    </div>
+    <form id="form-edicao" method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="edit_nome">Nome Completo</label>
+        <input type="text" id="edit_nome" name="nome" required>
+      </div>
+
+      <div class="form-group">
+        <label for="edit_email">E-mail</label>
+        <input type="email" id="edit_email" name="email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="edit_tipo">Tipo de Permissão</label>
+        <select id="edit_tipo" name="tipo_usuario" class="form-select">
+          <option value="comum">Comum</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="edit_senha">Redefinir Senha (opcional)</label>
+        <input type="password" id="edit_senha" name="senha" placeholder="Deixe em branco para não alterar">
+      </div>
+
+      <div class="form-group">
+        <label for="edit_foto">Alterar Foto de Perfil</label>
+        <input type="file" id="edit_foto" name="foto" accept="image/*">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        <button type="button" class="btn btn-cancel" onclick="fecharModalEdicao()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleNovoUsuario() {
+    const el = document.getElementById('form-novo-usuario');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function abrirModalEdicao(id, nome, email, tipo) {
+    document.getElementById('edit_nome').value = nome;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_tipo').value = tipo;
+    document.getElementById('edit_senha').value = '';
+    document.getElementById('form-edicao').action = '/admin/usuarios/editar/' + id;
+    document.getElementById('modal-edicao').style.display = 'flex';
+  }
+
+  function fecharModalEdicao() {
+    document.getElementById('modal-edicao').style.display = 'none';
+  }
+</script>
 {% endblock %}

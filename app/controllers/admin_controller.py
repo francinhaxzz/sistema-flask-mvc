@@ -11,9 +11,20 @@ def verificar_admin():
     if 'user_id' not in session:
         flash('Efetue o login primeiro.', 'warning')
         return redirect(url_for('auth.login'))
-    if session.get('user_tipo') != 'admin':
+
+    usuario_logado = db.session.get(User, session['user_id']) if hasattr(db.session, 'get') else User.query.get(session['user_id'])
+    if not usuario_logado:
+        session.clear()
+        flash('Sessão inválida. Efetue o login novamente.', 'warning')
+        return redirect(url_for('auth.login'))
+
+    session['user_nome'] = usuario_logado.nome
+    session['user_tipo'] = usuario_logado.tipo_usuario
+
+    if usuario_logado.tipo_usuario != 'admin':
         flash('Acesso negado! Recurso exclusivo para administradores.', 'danger')
         return redirect(url_for('user.index'))
+
     return None
 
 # [R] Listar Usuários
@@ -111,6 +122,11 @@ def editar_usuario(id):
             usuario.foto_perfil = foto_nome
 
     db.session.commit()
+
+    if usuario.id == session.get('user_id'):
+        session['user_nome'] = usuario.nome
+        session['user_tipo'] = usuario.tipo_usuario
+
     flash(f'Usuário "{usuario.nome}" atualizado com sucesso!', 'success')
     return redirect(url_for('admin.lista_usuarios'))
 

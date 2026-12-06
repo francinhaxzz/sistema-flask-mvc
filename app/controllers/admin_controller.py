@@ -38,6 +38,14 @@ def novo_usuario():
     senha = (request.form.get('senha') or '').strip()
     tipo = (request.form.get('tipo_usuario') or 'comum').strip()
 
+    if not nome or not email or not senha:
+        flash('Nome, e-mail e senha são obrigatórios.', 'danger')
+        return redirect(url_for('admin.lista_usuarios'))
+
+    if tipo not in {'admin', 'comum'}:
+        flash('Tipo de usuário inválido.', 'danger')
+        return redirect(url_for('admin.lista_usuarios'))
+
     if User.query.filter_by(email=email).first():
         flash('Já existe um usuário cadastrado com este e-mail.', 'danger')
         return redirect(url_for('admin.lista_usuarios'))
@@ -78,6 +86,10 @@ def editar_usuario(id):
     # Verifica se e-mail mudou e já pertence a outro usuário
     if email and email != usuario.email and User.query.filter_by(email=email).first():
         flash('Este e-mail já está sendo utilizado por outro usuário.', 'danger')
+        return redirect(url_for('admin.lista_usuarios'))
+
+    if tipo and tipo not in {'admin', 'comum'}:
+        flash('Tipo de usuário inválido.', 'danger')
         return redirect(url_for('admin.lista_usuarios'))
 
     if nome:

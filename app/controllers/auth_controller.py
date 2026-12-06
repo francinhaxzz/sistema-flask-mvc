@@ -11,6 +11,10 @@ def cadastro():
         email = (request.form.get('email') or '').strip().lower()
         senha = (request.form.get('senha') or '').strip()
 
+        if not nome or not email or not senha:
+            flash('Preencha todos os campos obrigatórios.', 'danger')
+            return redirect(url_for('auth.cadastro'))
+
         user_exists = User.query.filter_by(email=email).first()
         if user_exists:
             flash('E-mail já cadastrado no sistema.', 'danger')
@@ -30,6 +34,10 @@ def login():
     if request.method == 'POST':
         email = (request.form.get('email') or '').strip().lower()
         senha = request.form.get('senha') or ''
+
+        if not email or not senha:
+            flash('Informe e-mail e senha para entrar.', 'danger')
+            return redirect(url_for('auth.login'))
 
         user = User.query.filter_by(email=email, senha=senha).first()
 

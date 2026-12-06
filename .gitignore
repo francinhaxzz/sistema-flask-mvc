@@ -13,3 +13,4 @@ instance/
 
 # Environment
 .env.local
+.env

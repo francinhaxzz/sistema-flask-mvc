@@ -7,9 +7,9 @@ auth_bp = Blueprint('auth', __name__)
 @auth_bp.route('/cadastro', methods=['GET', 'POST'])
 def cadastro():
     if request.method == 'POST':
-        nome = request.form.get('nome')
-        email = request.form.get('email')
-        senha = request.form.get('senha')
+        nome = (request.form.get('nome') or '').strip()
+        email = (request.form.get('email') or '').strip().lower()
+        senha = (request.form.get('senha') or '').strip()
 
         user_exists = User.query.filter_by(email=email).first()
         if user_exists:
@@ -28,8 +28,8 @@ def cadastro():
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form.get('email')
-        senha = request.form.get('senha')
+        email = (request.form.get('email') or '').strip().lower()
+        senha = request.form.get('senha') or ''
 
         user = User.query.filter_by(email=email, senha=senha).first()
 

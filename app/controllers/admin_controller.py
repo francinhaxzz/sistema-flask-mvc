@@ -33,10 +33,10 @@ def novo_usuario():
     if bloqueio:
         return bloqueio
 
-    nome = request.form.get('nome')
-    email = request.form.get('email')
-    senha = request.form.get('senha')
-    tipo = request.form.get('tipo_usuario', 'comum')
+    nome = (request.form.get('nome') or '').strip()
+    email = (request.form.get('email') or '').strip().lower()
+    senha = (request.form.get('senha') or '').strip()
+    tipo = (request.form.get('tipo_usuario') or 'comum').strip()
 
     if User.query.filter_by(email=email).first():
         flash('Já existe um usuário cadastrado com este e-mail.', 'danger')
@@ -70,24 +70,24 @@ def editar_usuario(id):
         flash('Usuário não encontrado.', 'danger')
         return redirect(url_for('admin.lista_usuarios'))
 
-    nome = request.form.get('nome')
-    email = request.form.get('email')
-    nova_senha = request.form.get('senha')
-    tipo = request.form.get('tipo_usuario')
+    nome = (request.form.get('nome') or '').strip()
+    email = (request.form.get('email') or '').strip().lower()
+    nova_senha = (request.form.get('senha') or '').strip()
+    tipo = (request.form.get('tipo_usuario') or '').strip()
 
     # Verifica se e-mail mudou e já pertence a outro usuário
-    if email != usuario.email and User.query.filter_by(email=email).first():
+    if email and email != usuario.email and User.query.filter_by(email=email).first():
         flash('Este e-mail já está sendo utilizado por outro usuário.', 'danger')
         return redirect(url_for('admin.lista_usuarios'))
 
     if nome:
-        usuario.nome = nome.strip()
+        usuario.nome = nome
     if email:
-        usuario.email = email.strip()
+        usuario.email = email
     if tipo:
         usuario.tipo_usuario = tipo
-    if nova_senha and nova_senha.strip():
-        usuario.senha = nova_senha.strip()
+    if nova_senha:
+        usuario.senha = nova_senha
 
     if 'foto' in request.files:
         file = request.files['foto']

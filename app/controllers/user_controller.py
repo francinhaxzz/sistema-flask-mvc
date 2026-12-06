@@ -1,7 +1,6 @@
 import os
 import uuid
 from flask import Blueprint, render_template, session, redirect, url_for, flash, request, current_app
-from werkzeug.utils import secure_filename
 from app.models.user import User
 from app import db
 
@@ -42,11 +41,15 @@ def perfil():
         # Upload da foto de perfil
         if 'foto' in request.files:
             file = request.files['foto']
-            if file and file.filename != '' and arquivo_permitido(file.filename):
+            if file and file.filename != '':
+                if not arquivo_permitido(file.filename):
+                    flash('Formato de imagem não permitido. Use PNG, JPG, JPEG, WEBP ou GIF.', 'danger')
+                    return redirect(url_for('user.perfil'))
+
                 ext = file.filename.rsplit('.', 1)[1].lower()
                 nome_seguro = f"{uuid.uuid4().hex}.{ext}"
                 caminho_salvar = os.path.join(current_app.config['UPLOAD_FOLDER'], nome_seguro)
-                
+
                 os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
                 file.save(caminho_salvar)
                 usuario.foto_perfil = nome_seguro

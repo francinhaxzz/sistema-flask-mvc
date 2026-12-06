@@ -64,7 +64,11 @@ def novo_usuario():
     foto_nome = 'default-avatar.svg'
     if 'foto' in request.files:
         file = request.files['foto']
-        if file and file.filename != '' and arquivo_permitido(file.filename):
+        if file and file.filename != '':
+            if not arquivo_permitido(file.filename):
+                flash('Formato de imagem não permitido. Use PNG, JPG, JPEG, WEBP ou GIF.', 'danger')
+                return redirect(url_for('admin.lista_usuarios'))
+
             ext = file.filename.rsplit('.', 1)[1].lower()
             foto_nome = f"{uuid.uuid4().hex}.{ext}"
             os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -114,7 +118,11 @@ def editar_usuario(id):
 
     if 'foto' in request.files:
         file = request.files['foto']
-        if file and file.filename != '' and arquivo_permitido(file.filename):
+        if file and file.filename != '':
+            if not arquivo_permitido(file.filename):
+                flash('Formato de imagem não permitido. Use PNG, JPG, JPEG, WEBP ou GIF.', 'danger')
+                return redirect(url_for('admin.lista_usuarios'))
+
             ext = file.filename.rsplit('.', 1)[1].lower()
             foto_nome = f"{uuid.uuid4().hex}.{ext}"
             os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)

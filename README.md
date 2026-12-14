@@ -1,6 +1,6 @@
 # Sistema Web em Flask (Arquitetura MVC) com CRUD Completo e Upload de Imagens
 
-Projeto de backend completo construído em **Flask** seguindo rigorosamente a arquitetura **MVC** (Model-View-Controller), com persistência em banco de dados relacional via **SQLAlchemy**, controle de acesso baseado em papéis (**RBAC** - Usuário Comum e Administrador), **CRUD completo** e **upload de foto de perfil**.
+Projeto de backend completo construído em Flask seguindo a arquitetura MVC (Model-View-Controller), com persistência em banco de dados relacional via SQLAlchemy, controle de acesso baseado em papéis (RBAC - Usuário Comum e Administrador), CRUD completo e upload de foto de perfil (Opcionais que decidimos colocar apenas por capricho).
 
 ---
 
@@ -40,15 +40,15 @@ meu_projeto_flask/
 
 ---
 
-## 2. Novas Funcionalidades Adicionadas
+## Funcionalidades Adicionadas
 
-### 👤 Edição de Perfil do Usuário
+### Edição de Perfil do Usuário
 * Visualização da foto de perfil atual (ou avatar padrão).
 * Alteração de Nome Completo.
 * Redefinição de Senha.
 * **Upload de Foto de Perfil** com suporte a formatos `JPG`, `PNG`, `WEBP` e `GIF`, salvando os arquivos de forma segura com nomes únicos (`UUID`).
 
-### 🛠️ CRUD Completo no Painel Administrativo (`/admin/usuarios`)
+### CRUD Completo no Painel Administrativo (`/admin/usuarios`)
 * **Create (Criar):** Formulário integrado para cadastrar novos usuários e definir permissões (`comum` ou `admin`) e foto opcional.
 * **Read (Listar):** Tabela responsiva com miniaturas dos avatares, identificador, nome, e-mail e badges de status.
 * **Update (Editar):** Modal de edição permitindo alterar nome, e-mail, permissões, senha e foto de qualquer usuário.
@@ -56,7 +56,7 @@ meu_projeto_flask/
 
 ---
 
-## 3. Credenciais Padrão de Acesso
+## Credenciais Padrão de Acesso
 
 | Perfil | E-mail | Senha | Acesso |
 | :--- | :--- | :--- | :--- |

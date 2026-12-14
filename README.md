@@ -67,15 +67,26 @@ meu_projeto_flask/
 
 ## 4. Como Executar
 
-### 1. Iniciar o Servidor Flask
+### Pré-requisitos
+* Python 3 instalado
+* Git instalado
+
+### 1. Clonar o repositório e instalar as dependências
 No PowerShell:
 ```powershell
-cd meu_projeto_flask
+git clone https://github.com/francinhaxzz/sistema-flask-mvc.git
+cd sistema-flask-mvc
+python -m venv venv
+.\venv\Scripts\pip.exe install -r requirements.txt
+```
+
+### 2. Iniciar o Servidor Flask
+```powershell
 .\venv\Scripts\python.exe run.py
 ```
 Acesse no navegador: **`http://127.0.0.1:5000`**
 
-### 2. Rodar os Testes Automatizados
+### 3. Rodar os Testes Automatizados
 ```powershell
 .\venv\Scripts\python.exe tests\test_crud.py
 ```
